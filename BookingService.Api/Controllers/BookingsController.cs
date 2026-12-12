@@ -5,6 +5,8 @@ using BookingService.Application.Features.Bookings.CheckAvailability;
 using BookingService.Application.Features.Bookings.CompleteBooking;
 using BookingService.Application.Features.Bookings.ConfirmBooking;
 using BookingService.Application.Features.Bookings.CreateBooking;
+using BookingService.Application.Features.Bookings.GetByIdBooking;
+using BookingService.Application.Features.Bookings.UpdateBooking;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -35,6 +37,13 @@ namespace BookingService.Api.Controllers
             return Ok(availabilities);
         }
 
+        [HttpGet("{bookingId:int}")]
+        public async Task<ActionResult<BookingDto>> GetBooking(int bookingId)
+        {
+            var booking = await _mediator.Send(new GetByIdBookingQuery(bookingId));
+            return Ok(booking);
+        }
+
         [HttpPost]
         public async Task<ActionResult<int>> CreateBooking([FromBody] CreateBookingDto bookingDto)
         {
@@ -49,6 +58,25 @@ namespace BookingService.Api.Controllers
 
             var bookingId = await _mediator.Send(command);
             return Ok(bookingId);
+        }
+
+        [HttpPut("{bookingId:int}")]
+        public async Task<ActionResult<int>> UpdateBooking(int bookingId, [FromBody] UpdateBookingDto bookingDto)
+        {
+            if (bookingId != bookingDto.BookingId)
+                throw new InvalidOperationException("El id de la ruta no coincide con el id de la reservación.");
+
+            var command = new UpdateBookingCommand(
+                BookingId: bookingDto.BookingId,
+                RoomId: bookingDto.RoomId,
+                BookingDate: bookingDto.BookingDate, 
+                StartTime: bookingDto.StartTime,
+                EndTime: bookingDto.EndTime,
+                NumberOfAttendees: bookingDto.NumberOfAttendees
+            );
+
+            await _mediator.Send(command);
+            return NoContent();
         }
 
         [HttpPatch("{bookingId:int}/cancel")]

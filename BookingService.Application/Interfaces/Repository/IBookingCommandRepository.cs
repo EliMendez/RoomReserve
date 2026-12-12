@@ -12,6 +12,6 @@ namespace BookingService.Application.Interfaces.Repository
         Task<Booking?> GetByIdAsync(int bookingId);
         Task AddAsync(Booking booking);
         void Update(Booking booking);
-        Task<bool> HasOverlapAsync(int roomId, DateOnly BookingDate, TimeOnly startTime, TimeOnly endTime);
+        Task<bool> HasOverlapAsync(int roomId, DateOnly bookingDate, TimeOnly startTime, TimeOnly endTime, int? excludeBookingId = null);
     }
 }

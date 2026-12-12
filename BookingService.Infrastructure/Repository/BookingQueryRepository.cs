@@ -9,6 +9,7 @@ using System.Data;
 using System.Text;
 using System.Threading.Tasks;
 using BookingService.Application.Interfaces.Repository;
+using BookingService.Application.Dto.Bookings;
 
 namespace BookingService.Infrastructure.Repository
 {
@@ -20,12 +21,33 @@ namespace BookingService.Infrastructure.Repository
             _connection = connection;
         }
 
+        public async Task<BookingReadDto?> GetByIdAsync(int bookingId)
+        {
+            const string sql = """
+                SELECT 
+                    BookingId,
+                    RoomId,
+                    BookingDate,
+                    StartTime,
+                    EndTime,
+                    NumberOfAttendees,
+                    Total,
+                    Status,
+                    PaymentStatus
+                FROM
+                    Bookings
+                WHERE
+                    BookingId = @BookingId
+                """;
+
+            return await _connection.QueryFirstOrDefaultAsync<BookingReadDto>(sql, new { BookingId = bookingId});
+        }
+
         public async Task<IEnumerable<int>> GetUnavailabilityAsync(
             DateOnly date,
             TimeOnly startTime, 
             TimeOnly endTime
         ) {
-
             const string sql = """
                 SELECT
                     DISTINCT RoomId

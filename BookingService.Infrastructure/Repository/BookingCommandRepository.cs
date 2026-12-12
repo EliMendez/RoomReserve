@@ -47,16 +47,18 @@ namespace BookingService.Infrastructure.Repository
 
         public async Task<bool> HasOverlapAsync(
             int roomId,
-            DateOnly BookingDate,
+            DateOnly bookingDate,
             TimeOnly startTime,
-            TimeOnly endTime
+            TimeOnly endTime,
+            int? excludeBookingId
         ) {
             return await _context.Bookings.AnyAsync(r =>
                 r.RoomId == roomId &&
-                r.BookingDate == BookingDate &&
+                r.BookingDate == bookingDate &&
                 r.Status != BookingStatus.CANCELLED.ToString() &&
                 startTime < r.EndTime &&
-                endTime > r.StartTime);
+                endTime > r.StartTime &&
+                (excludeBookingId == null || r.BookingId != excludeBookingId));
         }
     }
 }
