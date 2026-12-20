@@ -8,6 +8,6 @@ namespace PaymentService.Application.Interfaces.Publisher
 {
     public interface IRabbitMqPublisher
     {
-        Task PublishAsync<T>(T message);
+        Task PublishAsync<T>(T request);
     }
 }

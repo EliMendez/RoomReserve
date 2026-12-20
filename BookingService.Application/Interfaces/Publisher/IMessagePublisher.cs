@@ -8,6 +8,6 @@ namespace BookingService.Application.Interfaces.Publisher
 {
     public interface IMessagePublisher
     {
-        Task PublishAsync<T>(T message);
+        Task PublishAsync<T>(T request);
     }
 }

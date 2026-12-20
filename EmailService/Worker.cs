@@ -39,7 +39,7 @@ namespace EmailService
 
             // 1. Exchange
             await channel.ExchangeDeclareAsync(
-                exchange: "roomly.events",
+                exchange: "roomly.requests",
                 type: ExchangeType.Topic,
                 durable: true,
                 autoDelete: false);
@@ -54,7 +54,7 @@ namespace EmailService
             // 3. Binding
             await channel.QueueBindAsync(
                 queue: "email-service",
-                exchange: "roomly.events",
+                exchange: "roomly.requests",
                 routingKey: "BookingCreatedEvent");
 
             // 4. Consumer
@@ -67,14 +67,14 @@ namespace EmailService
                     var json = Encoding.UTF8.GetString(
                         args.Body.ToArray());
 
-                    var message =
+                    var request =
                         JsonSerializer.Deserialize<BookingCreatedEvent>(
                             json);
 
-                    if (message is null)
+                    if (request is null)
                         return;
 
-                    await _consumer.Consume(message);
+                    await _consumer.Consume(request);
 
                     await channel.BasicAckAsync(
                         deliveryTag: args.DeliveryTag,

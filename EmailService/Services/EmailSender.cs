@@ -23,11 +23,11 @@ namespace EmailService.Services
         {
             /*
              El usuario crea una reserva. BookingService guarda la reserva, 
-             crea el evento BookingCreatedEvent y lo publica en RabbitMQ 
-             indicando el Exchange roomly.events y la routing key BookingCreatedEvent.
+             crea el requesto BookingCreatedEvent y lo publica en RabbitMQ 
+             indicando el Exchange roomly.requests y la routing key BookingCreatedEvent.
 
              RabbitMQ recibe el mensaje en ese Exchange y revisa los bindings. 
-             Busca qué colas están vinculadas a roomly.events mediante esa routing key 
+             Busca qué colas están vinculadas a roomly.requests mediante esa routing key 
              y coloca el mensaje en las colas correspondientes.
 
              Cuando inicio EmailService, este consume específicamente la cola email-service. 
@@ -40,19 +40,19 @@ namespace EmailService.Services
              -> Consumer -> Procesamiento
              */
 
-            var message = new MimeMessage();
+            var request = new MimeMessage();
 
-            message.From.Add(
+            request.From.Add(
                 new MailboxAddress(
                     _configuration["Email:FromName"],
                     _configuration["Email:FromAddress"]!));
 
-            message.To.Add(
+            request.To.Add(
                 MailboxAddress.Parse(email));
 
-            message.Subject = subject;
+            request.Subject = subject;
 
-            message.Body = new TextPart("plain")
+            request.Body = new TextPart("plain")
             {
                 Text = body
             };
@@ -70,7 +70,7 @@ namespace EmailService.Services
                 _configuration["Email:Username"]!,
                 _configuration["Email:Password"]!);
 
-            await smtp.SendAsync(message);
+            await smtp.SendAsync(request);
 
             await smtp.DisconnectAsync(true);
         }

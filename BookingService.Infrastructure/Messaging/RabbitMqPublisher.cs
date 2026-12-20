@@ -19,7 +19,7 @@ namespace BookingService.Infrastructure.Messaging
             _configuration = configuration;
         }
 
-        public async Task PublishAsync<T>(T message)
+        public async Task PublishAsync<T>(T request)
         {
             var factory = new ConnectionFactory
             {
@@ -33,30 +33,30 @@ namespace BookingService.Infrastructure.Messaging
             await using var channel = await connection.CreateChannelAsync();
 
             await channel.ExchangeDeclareAsync(
-                exchange: "roomly.events",
+                exchange: "roomly.requests",
                 type: ExchangeType.Topic,
                 durable: true,
                 autoDelete: false);
 
-            var eventName = message!.GetType().Name;
+            var requestName = request!.GetType().Name;
 
-            var body = JsonSerializer.SerializeToUtf8Bytes(message);
+            var body = JsonSerializer.SerializeToUtf8Bytes(request);
 
             var properties = new BasicProperties
             {
                 Persistent = true,
                 ContentType = "application/json",
-                Type = eventName
+                Type = requestName
             };
 
             /*
                 await channel.BasicPublishAsync(
-                exchange: "roomly.events",
+                exchange: "roomly.requests",
                 routingKey: "BookingCreatedEvent"
             */
             await channel.BasicPublishAsync(
-                exchange: "roomly.events",
-                routingKey: eventName,
+                exchange: "roomly.requests",
+                routingKey: requestName,
                 mandatory: false,
                 basicProperties: properties,
                 body: body);

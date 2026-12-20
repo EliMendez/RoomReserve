@@ -13,7 +13,7 @@ namespace BookingService.Infrastructure.Clients
     public class RoomServiceClient: IRoomServiceClient
     {
         private readonly HttpClient _httpClient;
-
+            
         public RoomServiceClient(HttpClient httpClient)
         {
             _httpClient = httpClient;

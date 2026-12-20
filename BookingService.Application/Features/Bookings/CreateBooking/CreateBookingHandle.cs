@@ -23,21 +23,21 @@ namespace BookingService.Application.Features.Bookings.CreateBooking
         private readonly IUnitOfWork _unitOfWork;
         private readonly IRoomServiceClient _roomServiceClient;
         private readonly IRoomRateServiceClient _roomRateServiceClient;
-        private readonly IMessagePublisher _messagePublisher;
+        private readonly IMessagePublisher _requestPublisher;
         private readonly IMapper _mapper;
         private readonly ILogger<CreateBookingHandle> _logger;
         public CreateBookingHandle(
             IUnitOfWork unitOfWork,
             IRoomServiceClient roomServiceClient,
             IRoomRateServiceClient roomRateServiceClient,
-            IMessagePublisher messagePublisher,
+            IMessagePublisher requestPublisher,
             IMapper mapper,
             ILogger<CreateBookingHandle> logger
         ) { 
             _unitOfWork = unitOfWork;
             _roomServiceClient = roomServiceClient;
             _roomRateServiceClient = roomRateServiceClient;
-            _messagePublisher = messagePublisher;
+            _requestPublisher = requestPublisher;
             _mapper = mapper;
             _logger = logger;
         }
@@ -154,15 +154,19 @@ namespace BookingService.Application.Features.Bookings.CreateBooking
                 var bookingCreatedEvent = new BookingCreatedEvent(
                     BookingId: booking.BookingId,
                     RoomId: booking.RoomId,
+                    RoomName: room.Name,
                     BookingDate: booking.BookingDate,
                     StartTime: booking.StartTime,
                     EndTime: booking.EndTime,
                     NumberOfAttendees: booking.NumberOfAttendees,
                     Total: booking.Total,
-                    Email: request.Email
+                    Email: request.Email,
+                    Status: booking.Status,
+                    PaymentStatus: booking.PaymentStatus,
+                    CreatedAt: DateTime.Now
                 );
 
-                await _messagePublisher.PublishAsync(bookingCreatedEvent);
+                await _requestPublisher.PublishAsync(bookingCreatedEvent);
             }
 
             _logger.LogInformation(

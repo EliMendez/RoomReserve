@@ -12,12 +12,18 @@ namespace BookingService.Api.Consumers
             _mediator = mediator;
         }
 
-        public async Task Consume(PaymentProcessedEvent message)
+        public async Task Consume(PaymentProcessedEvent request)
         {
 
+            Console.WriteLine("=================================");
+            Console.WriteLine("PaymentProcessed RECIBIDO");
+            Console.WriteLine($"BookingId: {request.BookingId}");
+            Console.WriteLine($"Status: {request.Status}");
+            Console.WriteLine("=================================");
+
             var command = new UpdatePaymentStatusCommand(
-                BookingId: message.BookingId,
-                PaymentStatus: message.Status
+                BookingId: request.BookingId,
+                PaymentStatus: request.Status
             );
 
             await _mediator.Send(command);

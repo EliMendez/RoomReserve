@@ -16,31 +16,31 @@ namespace PaymentService.Worker.Consumers
     {
         private readonly IPaymentRepository _paymentRepository;
         private readonly IPaymentProcessor _paymentProcessor;
-        private readonly IRabbitMqPublisher _messagePublisher;
+        private readonly IRabbitMqPublisher _requestPublisher;
         public BookingCreatedConsumer(
             IPaymentRepository paymentRepository, 
             IPaymentProcessor paymentProcessor,
-            IRabbitMqPublisher messagePublisher
+            IRabbitMqPublisher requestPublisher
         ) {
             _paymentRepository = paymentRepository;
             _paymentProcessor = paymentProcessor;
-            _messagePublisher = messagePublisher;
+            _requestPublisher = requestPublisher;
         }
 
-        public async Task Consume(BookingCreatedEvent message)
+        public async Task Consume(BookingCreatedEvent request)
         {
             Console.WriteLine("=================================");
             Console.WriteLine("BOOKINGCREATED RECIBIDO");
-            Console.WriteLine($"BookingId: {message.BookingId}");
-            Console.WriteLine($"Total: {message.Total}");
-            Console.WriteLine($"Email: {message.Email}");
+            Console.WriteLine($"BookingId: {request.BookingId}");
+            Console.WriteLine($"Total: {request.Total}");
+            Console.WriteLine($"Email: {request.Email}");
             Console.WriteLine("=================================");
 
             var payment = new Payment
             {
-                BookingId = message.BookingId,
-                Amount = message.Total,
-                Email = message.Email,
+                BookingId = request.BookingId,
+                Amount = request.Total,
+                Email = request.Email,
                 Status = PaymentStatus.PENDING.ToString()
             };
 
@@ -58,7 +58,7 @@ namespace PaymentService.Worker.Consumers
                 Status: payment.Status
             );
 
-            await _messagePublisher.PublishAsync(paymentProcessedEvent);
+            await _requestPublisher.PublishAsync(paymentProcessedEvent);
 
             Console.WriteLine("PaymentProcessedEvent publicado.");
         }

@@ -57,10 +57,10 @@ namespace BookingService.Api.Worker
             // y decide a qué Queue(s) deben ir.
             //
             // En nuestro caso:
-            // Exchange = "roomly.events"
+            // Exchange = "roomly.requests"
             // Tipo     = Topic
             await channel.ExchangeDeclareAsync(
-                exchange: "roomly.events",
+                exchange: "roomly.requests",
                 type: ExchangeType.Topic,
                 durable: true,
                 autoDelete: false);
@@ -89,12 +89,12 @@ namespace BookingService.Api.Worker
             //
             // Estamos diciendo:
             //
-            // "Cuando llegue a roomly.events un mensaje cuya
+            // "Cuando llegue a roomly.requests un mensaje cuya
             // routing key sea PaymentProcessedEvent,
             // puede enviarse a booking-payment-service."
             await channel.QueueBindAsync(
                 queue: "booking-payment-service",
-                exchange: "roomly.events",
+                exchange: "roomly.requests",
                 routingKey: "PaymentProcessedEvent");
 
 
@@ -133,11 +133,11 @@ namespace BookingService.Api.Worker
                     // Convertimos el JSON en nuestro objeto C#.
                     //
                     // JSON -> PaymentProcessedEvent
-                    var message =
+                    var request =
                         JsonSerializer.Deserialize<PaymentProcessedEvent>(
                             json);
 
-                    if (message is null)
+                    if (request is null)
                         return;
 
 
@@ -154,7 +154,7 @@ namespace BookingService.Api.Worker
                     var paymentConsumer =
                         scope.ServiceProvider
                             .GetRequiredService<PaymentProcessedConsumer>();
-                    await paymentConsumer.Consume(message);
+                    await paymentConsumer.Consume(request);
 
 
                     // ----------------------------------------------------

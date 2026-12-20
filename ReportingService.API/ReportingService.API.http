@@ -1,0 +1,6 @@
+@ReportingService.API_HostAddress = http://localhost:5062
+
+GET {{ReportingService.API_HostAddress}}/
+Accept: application/json
+
+###

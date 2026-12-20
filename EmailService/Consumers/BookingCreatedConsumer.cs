@@ -17,22 +17,22 @@ namespace EmailService.Consumers
             _emailSender = emailSender;
         }
         
-        public async Task Consume(BookingCreatedEvent message)
+        public async Task Consume(BookingCreatedEvent request)
         {
-            var subject = $"Reserva #{message.BookingId}";
+            var subject = $"Reserva #{request.BookingId}";
 
             var body = $"""
                 La reserva se ha realizado correctamente.
 
-                Reserva: {message.BookingId}
-                Sala: {message.RoomId}
-                Fecha: {message.BookingDate}
-                Horario: {message.StartTime} - {message.EndTime}
-                Personas: {message.NumberOfAttendees}
-                Total: ${message.Total}
+                Reserva: {request.BookingId}
+                Sala: {request.RoomId}
+                Fecha: {request.BookingDate}
+                Horario: {request.StartTime} - {request.EndTime}
+                Personas: {request.NumberOfAttendees}
+                Total: ${request.Total}
                 """;
 
-            await _emailSender.SendBookingConfirmationAsync(message.Email, subject, body);
+            await _emailSender.SendBookingConfirmationAsync(request.Email, subject, body);
         }
     }
 }

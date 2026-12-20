@@ -58,10 +58,10 @@ namespace PaymentService.Worker
             // y decide a qué Queue(s) deben ir.
             //
             // En nuestro caso:
-            // Exchange = "roomly.events"
+            // Exchange = "roomly.requests"
             // Tipo     = Topic
             await channel.ExchangeDeclareAsync(
-                exchange: "roomly.events",
+                exchange: "roomly.requests",
                 type: ExchangeType.Topic,
                 durable: true,
                 autoDelete: false);
@@ -90,12 +90,12 @@ namespace PaymentService.Worker
             //
             // Estamos diciendo:
             //
-            // "Cuando llegue a roomly.events un mensaje cuya
+            // "Cuando llegue a roomly.requests un mensaje cuya
             // routing key sea BookingCreatedEvent,
             // puede enviarse a payment-service."
             await channel.QueueBindAsync(
                 queue: "payment-service",
-                exchange: "roomly.events",
+                exchange: "roomly.requests",
                 routingKey: "BookingCreatedEvent");
 
 
@@ -134,11 +134,11 @@ namespace PaymentService.Worker
                     // Convertimos el JSON en nuestro objeto C#.
                     //
                     // JSON -> BookingCreatedEvent
-                    var message =
+                    var request =
                         JsonSerializer.Deserialize<BookingCreatedEvent>(
                             json);
 
-                    if (message is null)
+                    if (request is null)
                         return;
 
 
@@ -155,7 +155,7 @@ namespace PaymentService.Worker
                     var bookingConsumer =
                         scope.ServiceProvider
                             .GetRequiredService<BookingCreatedConsumer>();
-                    await bookingConsumer.Consume(message);
+                    await bookingConsumer.Consume(request);
 
 
                     // ----------------------------------------------------
